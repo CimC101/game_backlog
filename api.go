@@ -5,23 +5,28 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 )
 
 func startServer() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
-	http.HandleFunc("/register", handleRegister)
-	http.HandleFunc("/login", handleLogin)
 	err := initDB()
 	if err != nil {
 		fmt.Println("Error initializing DB:", err)
 		return
 	}
+	http.HandleFunc("/register", handleRegister)
+	http.HandleFunc("/login", handleLogin)
 	http.HandleFunc("/games", handleGames)
 	http.HandleFunc("/games/", handleOther)
 	http.Handle("/", http.FileServer(http.Dir("./web")))
-	fmt.Println("Server running on port 8080...")
-	http.ListenAndServe(":8080", nil)
+	fmt.Println("Server running on port", port)
+	http.ListenAndServe(":"+port, nil)
 }
 
 func handleGames(w http.ResponseWriter, r *http.Request) {
