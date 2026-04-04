@@ -3,24 +3,21 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>BEBOP.LOG | Login</title>
+<title>REBORN.LOG | Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
         --bg: #0e0c0a;
         --surface: #161410;
         --border: #2a2520;
+        --border2: #3a342e;
         --accent: #c8a45a;
         --accent-dim: #8a6e38;
         --text: #d4c9b8;
         --muted: #6b6055;
         --red: #c0392b;
-        --cream: #f0e6d3;
-        --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
     }
-
     body {
         background: var(--bg);
         color: var(--text);
@@ -29,176 +26,49 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-image: 
-            radial-gradient(ellipse at 20% 50%, rgba(200, 164, 90, 0.03) 0%, transparent 60%),
-            radial-gradient(ellipse at 80% 20%, rgba(192, 57, 43, 0.03) 0%, transparent 50%);
+        background-image:
+            radial-gradient(ellipse at 30% 40%, rgba(200,164,90,0.03) 0%, transparent 60%),
+            radial-gradient(ellipse at 80% 70%, rgba(192,57,43,0.02) 0%, transparent 50%);
     }
-
     .container { width: 100%; max-width: 380px; padding: 2rem; }
-
     .logo-section { text-align: center; margin-bottom: 3rem; }
-
-    .logo-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 3.5rem;
-        letter-spacing: 0.15em;
-        color: var(--accent);
-        line-height: 1;
-        margin-bottom: 0.3rem;
-    }
-
-    .logo-sub {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.65rem;
-        color: var(--muted);
-        letter-spacing: 0.3em;
-        text-transform: uppercase;
-    }
-
-    .divider {
-        width: 40px;
-        height: 1px;
-        background: var(--accent-dim);
-        margin: 1rem auto;
-        opacity: 0.5;
-    }
-
-    .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        padding: 2rem;
-        position: relative;
-    }
-
-    .card::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, var(--accent), transparent);
-        opacity: 0.6;
-    }
-
-    .tabs {
-        display: flex;
-        margin-bottom: 2rem;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .tab {
-        flex: 1;
-        padding: 0.6rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.7rem;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        background: none;
-        border: none;
-        color: var(--muted);
-        cursor: pointer;
-        transition: color 0.2s;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
-    }
-
+    .logo-title { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; letter-spacing: 0.15em; color: var(--accent); line-height: 1; }
+    .logo-sub { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; margin-top: 0.4rem; }
+    .divider { width: 40px; height: 1px; background: var(--accent-dim); margin: 0.8rem auto; opacity: 0.4; }
+    .card { background: var(--surface); border: 1px solid var(--border2); padding: 2rem; position: relative; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.4; }
+    .tabs { display: flex; margin-bottom: 2rem; border-bottom: 1px solid var(--border); }
+    .tab { flex: 1; padding: 0.6rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; background: none; border: none; color: var(--muted); cursor: pointer; transition: color 0.2s; border-bottom: 1px solid transparent; margin-bottom: -1px; }
     .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
     .form-group { margin-bottom: 1.2rem; }
-
-    .form-group label {
-        display: block;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-bottom: 0.5rem;
-    }
-
-    .form-group input {
-        width: 100%;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 0.7rem 0.8rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.85rem;
-        outline: none;
-        transition: border-color 0.2s;
-    }
-
+    .form-group label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .form-group input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.7rem 0.8rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
     .form-group input:focus { border-color: var(--accent-dim); }
-    .form-group input::placeholder { color: var(--muted); opacity: 0.5; }
-
-    .btn-primary {
-        width: 100%;
-        padding: 0.8rem;
-        background: transparent;
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.1rem;
-        letter-spacing: 0.2em;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-top: 0.5rem;
-    }
-
-    .btn-primary:hover {
-        background: var(--accent);
-        color: var(--bg);
-    }
-
-    .error-msg {
-        display: none;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.7rem;
-        color: var(--red);
-        margin-top: 0.8rem;
-        letter-spacing: 0.05em;
-    }
-
-    .success-msg {
-        display: none;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.7rem;
-        color: var(--accent);
-        margin-top: 0.8rem;
-        letter-spacing: 0.05em;
-    }
-
+    .form-group input::placeholder { color: var(--muted); opacity: 0.4; }
+    .btn-primary { width: 100%; padding: 0.8rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.2em; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; }
+    .btn-primary:hover { background: var(--accent); color: var(--bg); }
+    .error-msg { display: none; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--red); margin-top: 0.8rem; }
+    .success-msg { display: none; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--accent); margin-top: 0.8rem; }
     .hidden { display: none; }
-
-    .quote {
-        text-align: center;
-        margin-top: 2rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        color: var(--muted);
-        letter-spacing: 0.1em;
-        opacity: 0.5;
-    }
+    .quote { text-align: center; margin-top: 2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; opacity: 0.4; }
 </style>
 </head>
 <body>
 <div class="container">
     <div class="logo-section">
-        <div class="logo-title">BEBOP.LOG</div>
+        <div class="logo-title">REBORN.LOG</div>
         <div class="divider"></div>
         <div class="logo-sub">Game Backlog Manager // v1.0</div>
     </div>
-
     <div class="card">
         <div class="tabs">
             <button class="tab active" id="tab-login" onclick="switchTab('login')">Login</button>
             <button class="tab" id="tab-register" onclick="switchTab('register')">Register</button>
         </div>
-
-        <!-- Login -->
         <div id="form-login">
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="login-username" placeholder="spike_spiegel"/>
+                <input type="text" id="login-username" placeholder="callsign..."/>
             </div>
             <div class="form-group">
                 <label>Password</label>
@@ -207,29 +77,24 @@
             <p id="login-error" class="error-msg">// invalid credentials</p>
             <button class="btn-primary" onclick="login()">Authenticate</button>
         </div>
-
-        <!-- Register -->
         <div id="form-register" class="hidden">
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="register-username" placeholder="choose_callsign"/>
+                <input type="text" id="register-username" placeholder="choose callsign..."/>
             </div>
             <div class="form-group">
                 <label>Password</label>
                 <input type="password" id="register-password" placeholder="••••••••"/>
             </div>
             <p id="register-error" class="error-msg"></p>
-            <p id="register-success" class="success-msg">// account created. you can login now.</p>
+            <p id="register-success" class="success-msg">// account created. login now.</p>
             <button class="btn-primary" onclick="register()">Create Account</button>
         </div>
     </div>
-
     <div class="quote">// see you space cowboy...</div>
 </div>
-
 <script>
     const API = window.location.origin
-
     if (localStorage.getItem('token')) window.location.href = '/index.html'
 
     function switchTab(tab) {
@@ -244,8 +109,7 @@
         const password = document.getElementById('login-password').value
         if (!username || !password) return
         const res = await fetch(`${API}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ Username: username, Password: password })
         })
         if (!res.ok) { document.getElementById('login-error').style.display = 'block'; return }
@@ -259,8 +123,7 @@
         const password = document.getElementById('register-password').value
         if (!username || !password) return
         const res = await fetch(`${API}/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ Username: username, Password: password })
         })
         if (!res.ok) {

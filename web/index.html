@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>BEBOP.LOG | Dashboard</title>
+<title>REBORN.LOG | Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
         --bg: #0e0c0a;
         --surface: #161410;
@@ -20,553 +19,96 @@
         --muted: #6b6055;
         --red: #c0392b;
         --green: #7a9e6a;
-        --blue: #4a7a9b;
-        --cream: #f0e6d3;
         --sidebar: 220px;
     }
+    body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; display: flex; background-image: radial-gradient(ellipse at 10% 50%, rgba(200,164,90,0.02) 0%, transparent 60%); }
 
-    body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: 'IBM Plex Sans', sans-serif;
-        min-height: 100vh;
-        display: flex;
-        background-image: radial-gradient(ellipse at 10% 50%, rgba(200, 164, 90, 0.02) 0%, transparent 60%);
-    }
-
-    /* Sidebar */
-    aside {
-        width: var(--sidebar);
-        min-height: 100vh;
-        background: var(--surface);
-        border-right: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        padding: 2rem 0;
-        position: fixed;
-        top: 0; left: 0;
-        z-index: 50;
-    }
-
-    .sidebar-logo {
-        padding: 0 1.5rem 2rem;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 1.5rem;
-    }
-
-    .logo-text {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.8rem;
-        letter-spacing: 0.15em;
-        color: var(--accent);
-        line-height: 1;
-    }
-
-    .logo-sub {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.55rem;
-        color: var(--muted);
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        margin-top: 0.2rem;
-    }
-
+    aside { width: var(--sidebar); min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 2rem 0; position: fixed; top: 0; left: 0; z-index: 50; }
+    .sidebar-logo { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+    .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 0.15em; color: var(--accent); }
+    .logo-sub { font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; margin-top: 0.2rem; }
     nav { flex: 1; }
-
-    .nav-item {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        padding: 0.7rem 1.5rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.7rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--muted);
-        cursor: pointer;
-        transition: all 0.15s;
-        border-left: 2px solid transparent;
-        text-decoration: none;
-    }
-
+    .nav-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 1.5rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent; text-decoration: none; }
     .nav-item:hover { color: var(--text); background: rgba(200,164,90,0.03); }
     .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(200,164,90,0.05); }
-
     .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-
-    .sidebar-footer {
-        padding: 1.5rem;
-        border-top: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .btn-danger {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--red);
-        background: none;
-        border: none;
-        cursor: pointer;
-        text-align: left;
-        padding: 0.3rem 0;
-        opacity: 0.7;
-        transition: opacity 0.2s;
-    }
-
+    .sidebar-footer { padding: 1.5rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; }
+    .btn-danger { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); background: none; border: none; cursor: pointer; text-align: left; padding: 0.3rem 0; opacity: 0.6; transition: opacity 0.2s; }
     .btn-danger:hover { opacity: 1; }
-
-    .btn-muted {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--muted);
-        background: none;
-        border: none;
-        cursor: pointer;
-        text-align: left;
-        padding: 0.3rem 0;
-        transition: color 0.2s;
-    }
-
+    .btn-muted { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: none; border: none; cursor: pointer; text-align: left; padding: 0.3rem 0; transition: color 0.2s; }
     .btn-muted:hover { color: var(--text); }
 
-    /* Main */
-    main {
-        margin-left: var(--sidebar);
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    header {
-        padding: 1.2rem 2.5rem;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: var(--surface);
-        position: sticky;
-        top: 0;
-        z-index: 40;
-    }
-
+    main { margin-left: var(--sidebar); flex: 1; display: flex; flex-direction: column; }
+    header { padding: 1.2rem 2.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface); position: sticky; top: 0; z-index: 40; }
     .search-wrap { position: relative; }
-
-    .search-wrap input {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 0.5rem 0.8rem 0.5rem 2rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.75rem;
-        width: 240px;
-        outline: none;
-        transition: border-color 0.2s;
-        letter-spacing: 0.05em;
-    }
-
+    .search-wrap input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 0.8rem 0.5rem 2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; width: 240px; outline: none; transition: border-color 0.2s; letter-spacing: 0.05em; }
     .search-wrap input:focus { border-color: var(--accent-dim); }
-    .search-wrap input::placeholder { color: var(--muted); opacity: 0.5; }
-
-    .search-icon {
-        position: absolute;
-        left: 0.6rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--muted);
-        font-size: 0.8rem;
-    }
-
-    .stats-row {
-        display: flex;
-        gap: 2rem;
-        align-items: center;
-    }
-
+    .search-wrap input::placeholder { color: var(--muted); opacity: 0.4; }
+    .search-icon { position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; }
+    .stats-row { display: flex; gap: 2rem; align-items: center; }
     .stat { text-align: right; }
-
-    .stat-num {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.4rem;
-        letter-spacing: 0.1em;
-        color: var(--accent);
-        line-height: 1;
-    }
-
-    .stat-label {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.55rem;
-        color: var(--muted);
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-    }
-
-    .stat-divider { width: 1px; height: 30px; background: var(--border); }
-
-    /* Content */
+    .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.1em; color: var(--accent); line-height: 1; }
+    .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; }
+    .stat-divider { width: 1px; height: 28px; background: var(--border); }
     .content { padding: 2.5rem; flex: 1; }
 
-    .add-btn {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1.2rem;
-        background: transparent;
-        border: 1px solid var(--accent);
-        color: var(--accent);
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 0.9rem;
-        letter-spacing: 0.15em;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .add-btn:hover { background: var(--accent); color: var(--bg); }
-
-    /* Section */
     .section { margin-bottom: 3rem; }
+    .section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+    .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.1em; color: var(--text); }
+    .section-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.15em; }
+    .section-bar { width: 3px; height: 1.4rem; display: inline-block; margin-right: 0.8rem; vertical-align: middle; position: relative; top: -2px; }
 
-    .section-header {
-        display: flex;
-        align-items: baseline;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-        padding-bottom: 0.8rem;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .section-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.6rem;
-        letter-spacing: 0.1em;
-        color: var(--text);
-    }
-
-    .section-count {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.65rem;
-        color: var(--muted);
-        letter-spacing: 0.15em;
-    }
-
-    .section-bar {
-        width: 3px;
-        height: 1.6rem;
-        display: inline-block;
-        margin-right: 0.8rem;
-        vertical-align: middle;
-        position: relative;
-        top: -2px;
-    }
-
-    /* Game Grid */
-    .games-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1px;
-        background: var(--border);
-        border: 1px solid var(--border);
-    }
-
-    .game-card {
-        background: var(--surface);
-        position: relative;
-        overflow: hidden;
-        transition: background 0.2s;
-        cursor: default;
-    }
-
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .game-card { background: var(--surface); position: relative; overflow: hidden; transition: background 0.2s; }
     .game-card:hover { background: var(--surface2); }
-
-    .game-cover {
-        width: 100%;
-        aspect-ratio: 16/9;
-        object-fit: cover;
-        display: block;
-        filter: grayscale(20%) sepia(10%);
-        transition: filter 0.3s;
-    }
-
+    .game-cover { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; filter: grayscale(20%) sepia(10%); transition: filter 0.3s; }
     .game-card:hover .game-cover { filter: grayscale(0%) sepia(5%); }
-
-    .game-cover-placeholder {
-        width: 100%;
-        aspect-ratio: 16/9;
-        background: var(--bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        color: var(--muted);
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-    }
-
+    .game-cover-placeholder { width: 100%; aspect-ratio: 16/9; background: var(--bg); display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; }
     .game-body { padding: 0.8rem; }
-
-    .game-title {
-        font-family: 'IBM Plex Sans', sans-serif;
-        font-weight: 500;
-        font-size: 0.85rem;
-        color: var(--text);
-        margin-bottom: 0.3rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .game-meta {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        color: var(--muted);
-        letter-spacing: 0.08em;
-        margin-bottom: 0.6rem;
-    }
-
-    .game-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .status-badge {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.55rem;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        padding: 0.2rem 0.5rem;
-        border: 1px solid currentColor;
-    }
-
+    .game-title { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 0.85rem; color: var(--text); margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .game-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 0.6rem; }
+    .game-footer { display: flex; align-items: center; justify-content: space-between; }
+    .status-badge { font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.5rem; border: 1px solid currentColor; }
     .status-badge.playing { color: var(--green); }
     .status-badge.backlog { color: var(--muted); }
     .status-badge.done { color: var(--accent); }
-
-    .rating {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        color: var(--accent);
-        letter-spacing: 0.05em;
-    }
-
-    .game-actions {
-        display: flex;
-        gap: 1px;
-        margin-top: 0.6rem;
-        background: var(--border);
-    }
-
-    .action-btn {
-        flex: 1;
-        padding: 0.4rem;
-        background: var(--bg);
-        border: none;
-        color: var(--muted);
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: all 0.15s;
-    }
-
+    .rating { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--accent); }
+    .game-actions { display: flex; gap: 1px; margin-top: 0.6rem; background: var(--border); }
+    .action-btn { flex: 1; padding: 0.4rem; background: var(--bg); border: none; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
     .action-btn:hover { background: var(--surface2); color: var(--text); }
     .action-btn.del:hover { color: var(--red); }
 
-    /* Completed Table */
-    .completed-table {
-        width: 100%;
-        border-collapse: collapse;
-        border: 1px solid var(--border);
-    }
-
-    .completed-table th {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--muted);
-        padding: 0.8rem 1rem;
-        text-align: left;
-        border-bottom: 1px solid var(--border);
-        background: var(--surface);
-        font-weight: 400;
-    }
-
-    .completed-table td {
-        padding: 0.7rem 1rem;
-        border-bottom: 1px solid var(--border);
-        font-size: 0.8rem;
-        vertical-align: middle;
-    }
-
+    .completed-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); }
+    .completed-table th { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--border); background: var(--surface); font-weight: 400; }
+    .completed-table td { padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.8rem; vertical-align: middle; }
     .completed-table tr:last-child td { border-bottom: none; }
     .completed-table tr:hover td { background: var(--surface2); }
-
-    .table-thumb {
-        width: 40px;
-        height: 28px;
-        object-fit: cover;
-        display: block;
-        filter: grayscale(20%) sepia(10%);
-    }
-
-    .table-thumb-placeholder {
-        width: 40px;
-        height: 28px;
-        background: var(--bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
+    .table-thumb { width: 40px; height: 28px; object-fit: cover; display: block; filter: grayscale(20%) sepia(10%); }
+    .table-thumb-placeholder { width: 40px; height: 28px; background: var(--bg); }
     .table-actions { display: flex; gap: 0.5rem; opacity: 0; transition: opacity 0.15s; }
     tr:hover .table-actions { opacity: 1; }
-
-    .table-action-btn {
-        background: none;
-        border: 1px solid var(--border);
-        color: var(--muted);
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        padding: 0.2rem 0.5rem;
-        cursor: pointer;
-        transition: all 0.15s;
-        letter-spacing: 0.05em;
-    }
-
+    .table-action-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; padding: 0.2rem 0.5rem; cursor: pointer; transition: all 0.15s; letter-spacing: 0.05em; }
     .table-action-btn:hover { color: var(--text); border-color: var(--border2); }
     .table-action-btn.del:hover { color: var(--red); border-color: var(--red); }
 
-    /* Add slot */
-    .add-slot {
-        background: var(--surface);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        aspect-ratio: unset;
-        min-height: 140px;
-        border: 1px dashed var(--border);
-        cursor: pointer;
-        transition: all 0.2s;
-        gap: 0.5rem;
-        color: var(--muted);
-    }
-
+    .add-slot { background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 140px; border: 1px dashed var(--border); cursor: pointer; transition: all 0.2s; gap: 0.5rem; color: var(--muted); }
     .add-slot:hover { border-color: var(--accent-dim); color: var(--accent); }
+    .add-slot-text { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; }
+    .empty-msg { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; padding: 1rem 0; }
 
-    .add-slot-text {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-    }
-
-    .empty-msg {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.7rem;
-        color: var(--muted);
-        letter-spacing: 0.1em;
-        padding: 1rem 0;
-    }
-
-    /* Modal */
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(10, 8, 6, 0.85);
-        z-index: 100;
-        align-items: center;
-        justify-content: center;
-        backdrop-filter: blur(2px);
-    }
-
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(8,6,4,0.88); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
     .modal-overlay.open { display: flex; }
-
-    .modal {
-        background: var(--surface);
-        border: 1px solid var(--border2);
-        padding: 2rem;
-        width: 100%;
-        max-width: 400px;
-        position: relative;
-    }
-
-    .modal::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, var(--accent), transparent);
-        opacity: 0.5;
-    }
-
-    .modal-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.5rem;
-        letter-spacing: 0.15em;
-        color: var(--accent);
-        margin-bottom: 1.5rem;
-    }
-
+    .modal { background: var(--surface); border: 1px solid var(--border2); padding: 2rem; width: 100%; max-width: 400px; position: relative; }
+    .modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.4; }
+    .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 1.5rem; }
     .form-group { margin-bottom: 1rem; }
-
-    .form-group label {
-        display: block;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-bottom: 0.4rem;
-    }
-
-    .form-group input, .form-group select {
-        width: 100%;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        color: var(--text);
-        padding: 0.6rem 0.8rem;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.8rem;
-        outline: none;
-        transition: border-color 0.2s;
-    }
-
+    .form-group label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .form-group input, .form-group select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.6rem 0.8rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; outline: none; transition: border-color 0.2s; }
     .form-group input:focus, .form-group select:focus { border-color: var(--accent-dim); }
     .form-group select option { background: var(--surface); }
-
-    .image-preview {
-        display: none;
-        width: 100%;
-        height: 80px;
-        object-fit: cover;
-        margin-top: 0.5rem;
-        filter: grayscale(20%) sepia(10%);
-    }
-
+    .image-preview { display: none; width: 100%; height: 80px; object-fit: cover; margin-top: 0.5rem; filter: grayscale(20%) sepia(10%); }
     .modal-actions { display: flex; gap: 1px; margin-top: 1.5rem; background: var(--border); }
-
-    .modal-btn {
-        flex: 1;
-        padding: 0.7rem;
-        background: var(--bg);
-        border: none;
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1rem;
-        letter-spacing: 0.15em;
-        cursor: pointer;
-        transition: all 0.15s;
-    }
-
+    .modal-btn { flex: 1; padding: 0.7rem; background: var(--bg); border: none; font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.15em; cursor: pointer; transition: all 0.15s; }
     .modal-btn-cancel { color: var(--muted); }
     .modal-btn-cancel:hover { color: var(--text); background: var(--surface2); }
     .modal-btn-confirm { color: var(--accent); }
@@ -575,10 +117,9 @@
 </head>
 <body>
 
-<!-- Sidebar -->
 <aside>
     <div class="sidebar-logo">
-        <div class="logo-text">BEBOP.LOG</div>
+        <div class="logo-text">REBORN.LOG</div>
         <div class="logo-sub">// game backlog manager</div>
     </div>
     <nav>
@@ -586,7 +127,7 @@
         <a class="nav-item" onclick="setFilter('In Progress')"><span class="nav-dot"></span>Now Playing</a>
         <a class="nav-item" onclick="setFilter('Completed')"><span class="nav-dot"></span>Completed</a>
         <a class="nav-item" onclick="setFilter('Not started')"><span class="nav-dot"></span>Backlog</a>
-        <a class="nav-item" onclick="openAddModal()" style="margin-top:1rem; color: var(--accent-dim)"><span class="nav-dot"></span>Add Game</a>
+        <a class="nav-item" onclick="openAddModal()" style="margin-top:1rem;color:var(--accent-dim)"><span class="nav-dot"></span>Add Game</a>
     </nav>
     <div class="sidebar-footer">
         <button class="btn-danger" onclick="clearAll()">// clear all games</button>
@@ -594,7 +135,6 @@
     </div>
 </aside>
 
-<!-- Main -->
 <main>
     <header>
         <div class="search-wrap">
@@ -602,23 +142,13 @@
             <input type="text" id="game-search" placeholder="search database..." oninput="renderGames()"/>
         </div>
         <div class="stats-row">
-            <div class="stat">
-                <div class="stat-num" id="stat-total">0</div>
-                <div class="stat-label">Total</div>
-            </div>
+            <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
             <div class="stat-divider"></div>
-            <div class="stat">
-                <div class="stat-num" id="stat-progress">0</div>
-                <div class="stat-label">Active</div>
-            </div>
+            <div class="stat"><div class="stat-num" id="stat-progress">0</div><div class="stat-label">Active</div></div>
             <div class="stat-divider"></div>
-            <div class="stat">
-                <div class="stat-num" id="stat-completed">0</div>
-                <div class="stat-label">Done</div>
-            </div>
+            <div class="stat"><div class="stat-num" id="stat-completed">0</div><div class="stat-label">Done</div></div>
         </div>
     </header>
-
     <div class="content" id="games-container"></div>
 </main>
 
@@ -633,15 +163,39 @@
         </div>
         <div class="form-group">
             <label>Genre</label>
-            <input type="text" id="input-genre" placeholder="e.g. action rpg"/>
+            <select id="input-genre">
+                <option value="">— select genre —</option>
+                <option>Action</option>
+                <option>Action RPG</option>
+                <option>Adventure</option>
+                <option>Fighting</option>
+                <option>FPS</option>
+                <option>Horror</option>
+                <option>MMORPG</option>
+                <option>Metroidvania</option>
+                <option>Platformer</option>
+                <option>Puzzle</option>
+                <option>Racing</option>
+                <option>Roguelike</option>
+                <option>RPG</option>
+                <option>Shooter</option>
+                <option>Simulation</option>
+                <option>Sports</option>
+                <option>Stealth</option>
+                <option>Strategy</option>
+                <option>Survival</option>
+                <option>Visual Novel</option>
+            </select>
         </div>
         <div class="form-group">
             <label>Platform</label>
             <select id="input-platform">
                 <option>PC</option>
                 <option>PS5</option>
+                <option>PS4</option>
                 <option>Xbox Series X</option>
                 <option>Switch</option>
+                <option>Mobile</option>
             </select>
         </div>
         <div class="modal-actions">
@@ -690,10 +244,7 @@
         return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
     }
 
-    function logout() {
-        localStorage.removeItem('token')
-        window.location.href = '/login.html'
-    }
+    function logout() { localStorage.removeItem('token'); window.location.href = '/login.html' }
 
     async function loadGames() {
         const res = await fetch(`${API}/games`, { headers: authHeaders() })
@@ -724,44 +275,35 @@
             const matchSearch = g.Title.toLowerCase().includes(search) || g.Genre.toLowerCase().includes(search)
             return matchFilter && matchSearch
         })
-
         const container = document.getElementById('games-container')
         container.innerHTML = ''
-
         const sections = [
             { key: 'In Progress', label: 'Now Playing', color: 'var(--green)' },
             { key: 'Not started', label: 'Backlog', color: 'var(--muted)' },
             { key: 'Completed', label: 'Completed', color: 'var(--accent)' }
         ]
-
         sections.forEach(section => {
             const sectionGames = games.filter(g => g.Status === section.key)
             if (currentFilter !== 'all' && currentFilter !== section.key) return
-
             const div = document.createElement('div')
             div.className = 'section'
-
-            const header = `
-                <div class="section-header">
-                    <span class="section-bar" style="background:${section.color}"></span>
-                    <span class="section-title">${section.label}</span>
-                    <span class="section-count">// ${sectionGames.length.toString().padStart(2,'0')} entries</span>
-                </div>`
-
+            const header = `<div class="section-header">
+                <span class="section-bar" style="background:${section.color}"></span>
+                <span class="section-title">${section.label}</span>
+                <span class="section-count">// ${sectionGames.length.toString().padStart(2,'0')} entries</span>
+            </div>`
             if (section.key === 'Completed') {
                 div.innerHTML = header + (sectionGames.length === 0
                     ? '<p class="empty-msg">// no entries</p>'
                     : `<table class="completed-table">
-                        <thead><tr>
-                            <th>—</th><th>Title</th><th>Platform</th><th>Rating</th><th>Actions</th>
-                        </tr></thead>
+                        <thead><tr><th>—</th><th>Title</th><th>Platform</th><th>Rating</th><th>Actions</th></tr></thead>
                         <tbody>${sectionGames.map(g => completedRow(g)).join('')}</tbody>
                     </table>`)
             } else {
                 const cards = sectionGames.map(g => gameCard(g)).join('')
                 const addSlot = section.key === 'Not started'
                     ? `<div class="add-slot" onclick="openAddModal()">
-                        <span style="font-size:1.2rem;color:var(--muted)">+</span>
+                        <span style="font-size:1.2rem">+</span>
                         <span class="add-slot-text">add game</span>
                       </div>` : ''
                 div.innerHTML = header + `<div class="games-grid">${cards}${addSlot}</div>`
@@ -781,41 +323,37 @@
             : `<div class="game-cover-placeholder">no cover</div>`
         const statusClass = game.Status === 'In Progress' ? 'playing' : game.Status === 'Completed' ? 'done' : 'backlog'
         const statusText = game.Status === 'In Progress' ? 'playing' : game.Status === 'Completed' ? 'done' : 'backlog'
-        return `
-            <div class="game-card">
-                ${cover}
-                <div class="game-body">
-                    <div class="game-title">${game.Title}</div>
-                    <div class="game-meta">${game.Genre} // ${game.Platform}</div>
-                    <div class="game-footer">
-                        <span class="status-badge ${statusClass}">${statusText}</span>
-                        <span class="rating">${starsText(game.Rating)}</span>
-                    </div>
-                    <div class="game-actions">
-                        <button class="action-btn" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})">edit</button>
-                        <button class="action-btn del" onclick="deleteGame(${game.ID})">del</button>
-                    </div>
+        return `<div class="game-card">
+            ${cover}
+            <div class="game-body">
+                <div class="game-title">${game.Title}</div>
+                <div class="game-meta">${game.Genre} // ${game.Platform}</div>
+                <div class="game-footer">
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                    <span class="rating">${starsText(game.Rating)}</span>
                 </div>
-            </div>`
+                <div class="game-actions">
+                    <button class="action-btn" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})">edit</button>
+                    <button class="action-btn del" onclick="deleteGame(${game.ID})">del</button>
+                </div>
+            </div>
+        </div>`
     }
 
     function completedRow(game) {
         const thumb = game.Image
             ? `<img src="${game.Image}" class="table-thumb" alt="${game.Title}">`
             : `<div class="table-thumb-placeholder"></div>`
-        return `
-            <tr>
-                <td>${thumb}</td>
-                <td><span style="font-weight:500">${game.Title}</span><br><span style="font-size:0.7rem;color:var(--muted);font-family:'IBM Plex Mono',monospace">${game.Genre}</span></td>
-                <td style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--muted)">${game.Platform}</td>
-                <td style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--accent)">${starsText(game.Rating)}</td>
-                <td>
-                    <div class="table-actions">
-                        <button class="table-action-btn" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})">edit</button>
-                        <button class="table-action-btn del" onclick="deleteGame(${game.ID})">del</button>
-                    </div>
-                </td>
-            </tr>`
+        return `<tr>
+            <td>${thumb}</td>
+            <td><span style="font-weight:500">${game.Title}</span><br><span style="font-size:0.7rem;color:var(--muted);font-family:'IBM Plex Mono',monospace">${game.Genre}</span></td>
+            <td style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--muted)">${game.Platform}</td>
+            <td style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--accent)">${starsText(game.Rating)}</td>
+            <td><div class="table-actions">
+                <button class="table-action-btn" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})">edit</button>
+                <button class="table-action-btn del" onclick="deleteGame(${game.ID})">del</button>
+            </div></td>
+        </tr>`
     }
 
     async function fetchGameImage() {
@@ -840,8 +378,7 @@
         const platform = document.getElementById('input-platform').value
         if (!title || !genre) return alert('Fill in all fields!')
         await fetch(`${API}/games`, {
-            method: 'POST',
-            headers: authHeaders(),
+            method: 'POST', headers: authHeaders(),
             body: JSON.stringify({ Title: title, Genre: genre, Platform: platform, Image: currentImageUrl })
         })
         currentImageUrl = ''
@@ -859,8 +396,7 @@
         const status = document.getElementById('update-status').value
         const rating = parseFloat(document.getElementById('update-rating').value) || 0
         await fetch(`${API}/games/${id}`, {
-            method: 'PUT',
-            headers: authHeaders(),
+            method: 'PUT', headers: authHeaders(),
             body: JSON.stringify({ Status: status, Rating: rating })
         })
         closeUpdateModal()
