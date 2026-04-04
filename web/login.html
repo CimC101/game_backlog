@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GLITCH_LOG | Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "surface-container": "#171a1d","surface-container-high": "#1d2024","surface-container-highest": "#23262a","surface-container-low": "#111417","on-surface": "#f9f9fd","on-surface-variant": "#aaabaf","outline-variant": "#46484b","primary": "#df8eff","primary-container": "#d779ff","on-primary": "#4f006d","secondary": "#00eefc","tertiary": "#deffab","error": "#ff6e84","background": "#0c0e11"
+                },
+                fontFamily: { "headline": ["Space Grotesk"], "body": ["Inter"] }
+            }
+        }
+    }
+</script>
+<style>
+    body { background-color: #0c0e11; color: #f9f9fd; font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .glow { box-shadow: 0 0 40px rgba(223, 142, 255, 0.15); }
+    .glow-button:hover { box-shadow: 0 0 15px rgba(223, 142, 255, 0.3); }
+    .error-msg { display: none; }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-background">
+
+<div class="w-full max-w-md px-6">
+    <!-- Logo -->
+    <div class="text-center mb-10">
+        <div class="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-on-primary text-3xl">videogame_asset</span>
+        </div>
+        <h1 class="text-3xl font-headline font-bold tracking-widest text-primary uppercase">GLITCH_LOG</h1>
+        <p class="text-on-surface-variant text-sm mt-1 font-body uppercase tracking-widest">Game Backlog Manager</p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-surface-container-high rounded-2xl border border-outline-variant/10 overflow-hidden glow">
+        <div class="h-1 bg-gradient-to-r from-primary to-secondary w-full"></div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-outline-variant/10">
+            <button id="tab-login" onclick="switchTab('login')" class="flex-1 py-4 text-sm font-headline font-bold uppercase tracking-widest text-primary border-b-2 border-primary transition-all">Login</button>
+            <button id="tab-register" onclick="switchTab('register')" class="flex-1 py-4 text-sm font-headline font-bold uppercase tracking-widest text-on-surface-variant border-b-2 border-transparent transition-all">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="form-login" class="p-8 space-y-4">
+            <div>
+                <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Username</label>
+                <input id="login-username" type="text" placeholder="Enter username..." class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3"/>
+            </div>
+            <div>
+                <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Password</label>
+                <input id="login-password" type="password" placeholder="Enter password..." class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3"/>
+            </div>
+            <p id="login-error" class="error-msg text-error text-sm">Invalid username or password</p>
+            <button onclick="login()" class="w-full py-3 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-lg shadow-lg glow-button transition-all mt-2 font-headline uppercase tracking-widest">
+                Initialize Session
+            </button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register" class="p-8 space-y-4 hidden">
+            <div>
+                <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Username</label>
+                <input id="register-username" type="text" placeholder="Choose username..." class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3"/>
+            </div>
+            <div>
+                <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Password</label>
+                <input id="register-password" type="password" placeholder="Choose password..." class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3"/>
+            </div>
+            <p id="register-error" class="error-msg text-error text-sm"></p>
+            <p id="register-success" class="error-msg text-tertiary text-sm">Account created! You can now login.</p>
+            <button onclick="register()" class="w-full py-3 bg-gradient-to-r from-secondary to-secondary-container text-on-secondary font-bold rounded-lg shadow-lg glow-button transition-all mt-2 font-headline uppercase tracking-widest">
+                Create Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080'
+
+    // Redirect if already logged in
+    if (localStorage.getItem('token')) {
+        window.location.href = '/index.html'
+    }
+
+    function switchTab(tab) {
+        const loginForm = document.getElementById('form-login')
+        const registerForm = document.getElementById('form-register')
+        const loginTab = document.getElementById('tab-login')
+        const registerTab = document.getElementById('tab-register')
+
+        if (tab === 'login') {
+            loginForm.classList.remove('hidden')
+            registerForm.classList.add('hidden')
+            loginTab.classList.add('text-primary', 'border-primary')
+            loginTab.classList.remove('text-on-surface-variant', 'border-transparent')
+            registerTab.classList.add('text-on-surface-variant', 'border-transparent')
+            registerTab.classList.remove('text-primary', 'border-primary')
+        } else {
+            registerForm.classList.remove('hidden')
+            loginForm.classList.add('hidden')
+            registerTab.classList.add('text-primary', 'border-primary')
+            registerTab.classList.remove('text-on-surface-variant', 'border-transparent')
+            loginTab.classList.add('text-on-surface-variant', 'border-transparent')
+            loginTab.classList.remove('text-primary', 'border-primary')
+        }
+    }
+
+    async function login() {
+        const username = document.getElementById('login-username').value
+        const password = document.getElementById('login-password').value
+        if (!username || !password) return
+
+        const res = await fetch(`${API}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Username: username, Password: password })
+        })
+
+        if (!res.ok) {
+            document.getElementById('login-error').style.display = 'block'
+            return
+        }
+
+        const data = await res.json()
+        localStorage.setItem('token', data.token)
+        window.location.href = '/index.html'
+    }
+
+    async function register() {
+        const username = document.getElementById('register-username').value
+        const password = document.getElementById('register-password').value
+        if (!username || !password) return
+
+        const res = await fetch(`${API}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Username: username, Password: password })
+        })
+
+        if (!res.ok) {
+            const err = document.getElementById('register-error')
+            err.textContent = 'Username already exists'
+            err.style.display = 'block'
+            return
+        }
+
+        document.getElementById('register-success').style.display = 'block'
+        setTimeout(() => switchTab('login'), 1500)
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            const loginForm = document.getElementById('form-login')
+            if (!loginForm.classList.contains('hidden')) login()
+            else register()
+        }
+    })
+</script>
+</body>
+</html>

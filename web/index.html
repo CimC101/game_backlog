@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GLITCH_LOG | Game Backlog Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "on-error": "#490013","on-tertiary-fixed": "#2e4800","surface-container": "#171a1d","inverse-surface": "#f9f9fd","on-primary-container": "#3d0055","on-primary-fixed": "#000000","surface-bright": "#292c31","on-secondary": "#005359","tertiary-dim": "#a0ed00","on-secondary-fixed-variant": "#005e64","primary-fixed": "#d779ff","on-background": "#f9f9fd","on-secondary-container": "#e3fdff","tertiary-container": "#abfc00","on-tertiary": "#436600","inverse-on-surface": "#535559","on-surface-variant": "#aaabaf","surface": "#0c0e11","on-tertiary-fixed-variant": "#446700","surface-container-highest": "#23262a","outline-variant": "#46484b","secondary": "#00eefc","inverse-primary": "#9900d1","on-primary-fixed-variant": "#4b0069","surface-variant": "#23262a","surface-dim": "#0c0e11","surface-container-lowest": "#000000","secondary-fixed-dim": "#00deec","on-tertiary-container": "#3c5c00","error-container": "#a70138","on-surface": "#f9f9fd","secondary-dim": "#00deec","on-secondary-fixed": "#003f43","tertiary-fixed-dim": "#a0ed00","surface-container-low": "#111417","error-dim": "#d73357","error": "#ff6e84","secondary-container": "#006970","tertiary": "#deffab","primary-dim": "#bb00fd","outline": "#747579","primary-fixed-dim": "#cf62ff","on-primary": "#4f006d","primary": "#df8eff","secondary-fixed": "#00eefc","surface-tint": "#df8eff","surface-container-high": "#1d2024","on-error-container": "#ffb2b9","tertiary-fixed": "#abfc00","background": "#0c0e11","primary-container": "#d779ff"
+                },
+                fontFamily: { "headline": ["Space Grotesk"], "body": ["Inter"], "label": ["Inter"] },
+                borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+            },
+        },
+    }
+</script>
+<style>
+    body { background-color: #0c0e11; color: #f9f9fd; font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .bento-card { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bento-card:hover { transform: translateY(-4px); }
+    .glow-button:hover { box-shadow: 0 0 15px rgba(223, 142, 255, 0.3); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0c0e11; }
+    ::-webkit-scrollbar-thumb { background: #23262a; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #df8eff; }
+    .image-preview { display: none; width: 100%; height: 80px; object-fit: cover; border-radius: 8px; margin-top: 8px; }
+</style>
+</head>
+<body class="bg-background text-on-surface">
+
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#111417] flex flex-col py-8 z-[60] border-r border-outline-variant/10">
+    <div class="px-6 mb-10">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary">videogame_asset</span>
+            </div>
+            <div>
+                <h2 class="font-headline font-bold text-on-surface leading-tight">GLITCH_LOG</h2>
+                <p class="text-xs text-on-surface-variant font-label tracking-wider uppercase">Game Backlog</p>
+            </div>
+        </div>
+        <button class="w-full py-3 px-4 bg-gradient-to-r from-primary to-primary-container rounded-lg text-on-primary font-bold text-sm flex items-center justify-center gap-2 glow-button transition-all" onclick="openAddModal()">
+            <span class="material-symbols-outlined text-sm">add</span> Add New Game
+        </button>
+    </div>
+    <nav class="flex-1 space-y-1">
+        <a class="flex items-center px-6 py-3 gap-4 text-[#aaabaf] hover:bg-[#1d2024] hover:text-[#f9f9fd] transition-all group cursor-pointer" onclick="setFilter('all')">
+            <span class="material-symbols-outlined">reorder</span>
+            <span class="font-body font-medium tracking-wide">All Games</span>
+        </a>
+        <a class="flex items-center px-6 py-3 gap-4 text-[#aaabaf] hover:bg-[#1d2024] hover:text-[#f9f9fd] transition-all group cursor-pointer" onclick="setFilter('In Progress')">
+            <span class="material-symbols-outlined">play_circle</span>
+            <span class="font-body font-medium tracking-wide">Now Playing</span>
+        </a>
+        <a class="flex items-center px-6 py-3 gap-4 text-[#aaabaf] hover:bg-[#1d2024] hover:text-[#f9f9fd] transition-all group cursor-pointer" onclick="setFilter('Completed')">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span class="font-body font-medium tracking-wide">Completed</span>
+        </a>
+        <a class="flex items-center px-6 py-3 gap-4 text-[#aaabaf] hover:bg-[#1d2024] hover:text-[#f9f9fd] transition-all group cursor-pointer" onclick="setFilter('Not started')">
+            <span class="material-symbols-outlined">hourglass_empty</span>
+            <span class="font-body font-medium tracking-wide">Backlog</span>
+        </a>
+    </nav>
+    <div class="px-6 mt-auto border-t border-outline-variant/10 pt-6 space-y-2">
+        <button onclick="clearAll()" class="flex items-center py-2 gap-4 text-[#ff6e84] hover:text-red-400 transition-colors w-full">
+            <span class="material-symbols-outlined">delete_sweep</span>
+            <span class="font-body text-sm font-medium">Clear All Games</span>
+        </button>
+        <button onclick="logout()" class="flex items-center py-2 gap-4 text-[#aaabaf] hover:text-[#f9f9fd] transition-colors w-full">
+            <span class="material-symbols-outlined">logout</span>
+            <span class="font-body text-sm font-medium">Logout</span>
+        </button>
+    </div>
+</aside>
+
+<!-- Main -->
+<main class="ml-64 min-h-screen">
+    <header class="sticky top-0 z-50 bg-[#111417]/80 backdrop-blur-xl border-b border-outline-variant/5 shadow-[0px_24px_48px_rgba(0,0,0,0.3)]">
+        <div class="flex justify-between items-center px-8 py-4 w-full max-w-screen-2xl mx-auto">
+            <div class="flex items-center gap-12">
+                <h1 class="text-2xl font-headline font-bold tracking-widest text-[#df8eff] uppercase">GLITCH_LOG</h1>
+                <div class="relative group hidden lg:block">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+                    <input class="bg-surface-container-high border border-outline-variant/10 rounded-full py-2 pl-10 pr-4 text-xs font-headline tracking-widest focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all outline-none w-64 placeholder:text-on-surface-variant/40" id="game-search" placeholder="SEARCH DATABASE..." type="text" oninput="renderGames()"/>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 px-4 py-2 bg-surface-container-highest rounded-full border border-outline-variant/10">
+                <div class="flex flex-col items-center px-3 border-r border-outline-variant/20">
+                    <span class="text-xs text-on-surface-variant font-label">TOTAL</span>
+                    <span class="font-headline font-bold text-primary" id="stat-total">0</span>
+                </div>
+                <div class="flex flex-col items-center px-3 border-r border-outline-variant/20">
+                    <span class="text-xs text-on-surface-variant font-label">ACTIVE</span>
+                    <span class="font-headline font-bold text-secondary" id="stat-progress">0</span>
+                </div>
+                <div class="flex flex-col items-center px-3">
+                    <span class="text-xs text-on-surface-variant font-label">DONE</span>
+                    <span class="font-headline font-bold text-tertiary" id="stat-completed">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="p-8 max-w-screen-2xl mx-auto space-y-8" id="games-container"></div>
+</main>
+
+<!-- Add Modal -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center hidden" id="add-modal">
+    <div class="absolute inset-0 bg-surface-container-lowest/70 backdrop-blur-xl" onclick="closeAddModal()"></div>
+    <div class="relative w-full max-w-lg bg-surface-container-high rounded-2xl shadow-[0px_24px_48px_rgba(0,0,0,0.5)] overflow-hidden border border-outline-variant/10">
+        <div class="h-1 bg-gradient-to-r from-primary to-secondary w-full"></div>
+        <div class="p-8">
+            <div class="mb-6 flex justify-between items-start">
+                <div>
+                    <div class="w-12 h-0.5 bg-tertiary mb-2"></div>
+                    <h2 class="text-2xl font-headline font-bold">ADD NEW GAME</h2>
+                    <p class="text-on-surface-variant text-sm font-label uppercase tracking-widest mt-1">Expansion Entry Protocol</p>
+                </div>
+                <button class="text-on-surface-variant hover:text-on-surface transition-colors" onclick="closeAddModal()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Game Title</label>
+                    <input id="input-title" class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3" placeholder="Enter title..." type="text" oninput="fetchGameImage()"/>
+                    <img id="image-preview" class="image-preview" src="" alt="cover"/>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Genre</label>
+                        <input id="input-genre" class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary/20 transition-all p-3" placeholder="e.g. Action RPG" type="text"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Platform</label>
+                        <select id="input-platform" class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface focus:ring-2 focus:ring-primary/20 transition-all p-3">
+                            <option>PC</option><option>PS5</option><option>Xbox Series X</option><option>Switch</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-8 pt-4 border-t border-outline-variant/10">
+                    <button class="flex-1 py-3 border border-outline-variant text-on-surface-variant font-bold rounded-lg hover:bg-surface-bright transition-all" onclick="closeAddModal()">CANCEL</button>
+                    <button class="flex-1 py-3 bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold rounded-lg shadow-lg glow-button transition-all" onclick="addGame()">INITIALIZE ENTRY</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div class="fixed inset-0 z-[100] flex items-center justify-center hidden" id="update-modal">
+    <div class="absolute inset-0 bg-surface-container-lowest/70 backdrop-blur-xl" onclick="closeUpdateModal()"></div>
+    <div class="relative w-full max-w-md bg-surface-container-high rounded-2xl shadow-[0px_24px_48px_rgba(0,0,0,0.5)] overflow-hidden border border-outline-variant/10">
+        <div class="h-1 bg-gradient-to-r from-secondary to-tertiary w-full"></div>
+        <div class="p-8">
+            <h2 class="text-2xl font-headline font-bold mb-6">UPDATE GAME</h2>
+            <input type="hidden" id="update-id"/>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Status</label>
+                    <select id="update-status" class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface focus:ring-2 focus:ring-primary/20 transition-all p-3">
+                        <option value="Not started">Not Started</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-label text-on-surface-variant uppercase tracking-widest mb-1.5">Rating (0-5)</label>
+                    <input type="number" id="update-rating" min="0" max="5" step="0.5" class="w-full bg-surface-container-highest border-0 rounded-lg text-on-surface focus:ring-2 focus:ring-primary/20 transition-all p-3"/>
+                </div>
+                <div class="flex gap-4 pt-4 border-t border-outline-variant/10">
+                    <button class="flex-1 py-3 border border-outline-variant text-on-surface-variant font-bold rounded-lg hover:bg-surface-bright transition-all" onclick="closeUpdateModal()">CANCEL</button>
+                    <button class="flex-1 py-3 bg-gradient-to-r from-secondary to-secondary-container text-on-secondary font-bold rounded-lg glow-button transition-all" onclick="updateGame()">SAVE CHANGES</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080'
+    const RAWG_KEY = 'f1991a028ae84f25843c8c0fe69c1342'
+    let allGames = []
+    let currentFilter = 'all'
+    let currentImageUrl = ''
+    let imageDebounce = null
+
+    const token = localStorage.getItem('token')
+    if (!token) window.location.href = '/login.html'
+
+    function authHeaders() {
+        return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+    }
+
+    function logout() {
+        localStorage.removeItem('token')
+        window.location.href = '/login.html'
+    }
+
+    async function loadGames() {
+        const res = await fetch(`${API}/games`, { headers: authHeaders() })
+        if (res.status === 401) { logout(); return }
+        allGames = await res.json() || []
+        updateStats()
+        renderGames()
+    }
+
+    function updateStats() {
+        document.getElementById('stat-total').textContent = allGames.length
+        document.getElementById('stat-progress').textContent = allGames.filter(g => g.Status === 'In Progress').length
+        document.getElementById('stat-completed').textContent = allGames.filter(g => g.Status === 'Completed').length
+    }
+
+    function setFilter(filter) { currentFilter = filter; renderGames() }
+
+    function renderGames() {
+        const search = document.getElementById('game-search').value.toLowerCase()
+        let games = allGames.filter(g => {
+            const matchFilter = currentFilter === 'all' || g.Status === currentFilter
+            const matchSearch = g.Title.toLowerCase().includes(search) || g.Genre.toLowerCase().includes(search)
+            return matchFilter && matchSearch
+        })
+        const container = document.getElementById('games-container')
+        container.innerHTML = ''
+        const sections = [
+            { key: 'In Progress', label: 'Now Playing', color: 'bg-secondary' },
+            { key: 'Not started', label: 'Up Next', color: 'bg-outline' },
+            { key: 'Completed', label: 'Completed', color: 'bg-tertiary' }
+        ]
+        sections.forEach(section => {
+            const sectionGames = games.filter(g => g.Status === section.key)
+            if (currentFilter !== 'all' && currentFilter !== section.key) return
+            const div = document.createElement('div')
+            if (section.key === 'Completed') {
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-2 h-8 ${section.color} rounded-full"></div>
+                        <h2 class="text-3xl font-headline font-bold tracking-tight">${section.label}</h2>
+                        <span class="text-on-surface-variant font-label uppercase tracking-widest text-xs">(${sectionGames.length.toString().padStart(2,'0')})</span>
+                    </div>
+                    ${sectionGames.length === 0 ? '<p class="text-on-surface-variant text-sm px-2 mb-8">No completed games yet</p>' : `
+                    <div class="bg-surface-container-low rounded-2xl overflow-hidden border border-outline-variant/5 mb-8">
+                        <table class="w-full text-left">
+                            <thead class="bg-surface-container-high/50 text-xs text-on-surface-variant font-label uppercase tracking-widest">
+                                <tr>
+                                    <th class="px-6 py-4 font-bold">Game Title</th>
+                                    <th class="px-6 py-4 font-bold">Platform</th>
+                                    <th class="px-6 py-4 font-bold text-center">Rating</th>
+                                    <th class="px-6 py-4 font-bold text-right pr-12">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant/5">
+                                ${sectionGames.map(g => completedRow(g)).join('')}
+                            </tbody>
+                        </table>
+                    </div>`}`
+            } else {
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-2 h-8 ${section.color} rounded-full"></div>
+                        <h2 class="text-3xl font-headline font-bold tracking-tight">${section.label}</h2>
+                        <span class="text-on-surface-variant font-label uppercase tracking-widest text-xs">(${sectionGames.length.toString().padStart(2,'0')})</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        ${sectionGames.length === 0 ? '<p class="text-on-surface-variant text-sm col-span-4">No games here</p>' : sectionGames.map(g => gameCard(g)).join('')}
+                        ${section.key === 'Not started' ? `<div class="border-2 border-dashed border-outline-variant/20 rounded-xl flex flex-col items-center justify-center p-8 text-on-surface-variant hover:border-primary/40 hover:text-primary transition-all cursor-pointer group" onclick="openAddModal()"><span class="material-symbols-outlined text-4xl mb-2 group-hover:scale-110 transition-transform">add_box</span><span class="font-headline font-bold uppercase tracking-widest text-sm">Quick Add</span></div>` : ''}
+                    </div>`
+            }
+            container.appendChild(div)
+        })
+    }
+
+    function starsHtml(rating) {
+        let html = ''
+        for (let i = 1; i <= 5; i++) {
+            const filled = i <= rating ? "'FILL' 1" : "'FILL' 0"
+            html += `<span class="material-symbols-outlined text-sm text-primary" style="font-variation-settings: ${filled};">star</span>`
+        }
+        return html
+    }
+
+    function gameCard(game) {
+        const cover = game.Image
+            ? `<img src="${game.Image}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="${game.Title}">`
+            : `<div class="w-full h-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant text-xs uppercase tracking-widest">No Cover</div>`
+        const statusColor = game.Status === 'In Progress' ? 'text-secondary border-secondary/20 bg-secondary/10' : 'text-outline border-outline/20 bg-outline/10'
+        return `
+            <div class="bento-card group bg-surface-container-low rounded-xl overflow-hidden relative border border-outline-variant/5">
+                <div class="aspect-[16/9] w-full overflow-hidden relative">
+                    ${cover}
+                    <div class="absolute inset-0 bg-gradient-to-t from-surface-container-low to-transparent opacity-60"></div>
+                    <div class="absolute top-4 right-4 bg-secondary/10 backdrop-blur-md px-3 py-1 rounded-full border border-secondary/20">
+                        <span class="text-[10px] font-bold text-secondary tracking-widest uppercase">${game.Platform}</span>
+                    </div>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div>
+                        <h3 class="font-headline font-bold text-lg mb-1 truncate">${game.Title}</h3>
+                        <p class="text-xs text-on-surface-variant font-label uppercase tracking-widest">${game.Genre}</p>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-1 ${statusColor} text-[10px] font-bold rounded border tracking-wider uppercase">${game.Status}</span>
+                        <div class="flex">${starsHtml(game.Rating)}</div>
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button class="flex-1 py-2 bg-surface-container-high rounded text-xs font-bold hover:bg-surface-bright transition-colors flex items-center justify-center gap-2" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})">
+                            <span class="material-symbols-outlined text-xs">edit</span> Edit
+                        </button>
+                        <button class="p-2 bg-error-container/10 text-error rounded hover:bg-error-container/20 transition-colors" onclick="deleteGame(${game.ID})">
+                            <span class="material-symbols-outlined text-xs">delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>`
+    }
+
+    function completedRow(game) {
+        const cover = game.Image
+            ? `<img src="${game.Image}" class="w-full h-full object-cover" alt="${game.Title}">`
+            : `<div class="w-full h-full bg-surface-container-highest"></div>`
+        return `
+            <tr class="hover:bg-surface-container-high/30 transition-colors group">
+                <td class="px-6 py-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded bg-surface-container-highest overflow-hidden">${cover}</div>
+                        <div><div class="font-bold">${game.Title}</div><div class="text-xs text-on-surface-variant">${game.Genre}</div></div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 text-sm text-on-surface-variant">${game.Platform}</td>
+                <td class="px-6 py-4"><div class="flex justify-center">${starsHtml(game.Rating)}</div></td>
+                <td class="px-6 py-4 text-right pr-8">
+                    <div class="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 hover:bg-surface-bright rounded transition-colors" onclick="openUpdateModal(${game.ID}, '${game.Status}', ${game.Rating})"><span class="material-symbols-outlined text-sm">edit</span></button>
+                        <button class="p-2 hover:bg-error-container/10 text-error rounded transition-colors" onclick="deleteGame(${game.ID})"><span class="material-symbols-outlined text-sm">delete</span></button>
+                    </div>
+                </td>
+            </tr>`
+    }
+
+    async function fetchGameImage() {
+        const title = document.getElementById('input-title').value
+        clearTimeout(imageDebounce)
+        if (title.length < 3) return
+        imageDebounce = setTimeout(async () => {
+            const res = await fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(title)}&page_size=1`)
+            const data = await res.json()
+            if (data.results && data.results.length > 0) {
+                currentImageUrl = data.results[0].background_image || ''
+                const preview = document.getElementById('image-preview')
+                if (currentImageUrl) { preview.src = currentImageUrl; preview.style.display = 'block' }
+                else { preview.style.display = 'none' }
+            }
+        }, 600)
+    }
+
+    async function addGame() {
+        const title = document.getElementById('input-title').value
+        const genre = document.getElementById('input-genre').value
+        const platform = document.getElementById('input-platform').value
+        if (!title || !genre) return alert('Fill in all fields!')
+        await fetch(`${API}/games`, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ Title: title, Genre: genre, Platform: platform, Image: currentImageUrl })
+        })
+        currentImageUrl = ''
+        closeAddModal()
+        loadGames()
+    }
+
+    async function deleteGame(id) {
+        await fetch(`${API}/games/${id}`, { method: 'DELETE', headers: authHeaders() })
+        loadGames()
+    }
+
+    async function updateGame() {
+        const id = document.getElementById('update-id').value
+        const status = document.getElementById('update-status').value
+        const rating = parseFloat(document.getElementById('update-rating').value) || 0
+        await fetch(`${API}/games/${id}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify({ Status: status, Rating: rating })
+        })
+        closeUpdateModal()
+        loadGames()
+    }
+
+    async function clearAll() {
+        if (!confirm('Clear all games from backlog?')) return
+        const games = [...allGames]
+        for (const g of games) {
+            await fetch(`${API}/games/${g.ID}`, { method: 'DELETE', headers: authHeaders() })
+        }
+        loadGames()
+    }
+
+    function openAddModal() { document.getElementById('add-modal').classList.remove('hidden') }
+    function closeAddModal() {
+        document.getElementById('add-modal').classList.add('hidden')
+        document.getElementById('input-title').value = ''
+        document.getElementById('input-genre').value = ''
+        document.getElementById('image-preview').style.display = 'none'
+        currentImageUrl = ''
+    }
+    function openUpdateModal(id, status, rating) {
+        document.getElementById('update-id').value = id
+        document.getElementById('update-status').value = status
+        document.getElementById('update-rating').value = rating
+        document.getElementById('update-modal').classList.remove('hidden')
+    }
+    function closeUpdateModal() { document.getElementById('update-modal').classList.add('hidden') }
+
+    loadGames()
+</script>
+</body>
+</html>
