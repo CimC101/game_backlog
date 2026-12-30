@@ -1,7 +1,9 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 )
@@ -79,14 +81,32 @@ func saveGameDB(game Game) error {
 	return err
 }
 
-func deleteGameDB(id int) error {
-	_, err := db.Exec("DELETE FROM games WHERE id = ?", id)
-	return err
+var errGameNotFound = errors.New("game not found")
+
+// deleteGameDB only deletes the game if it belongs to the user.
+func deleteGameDB(id, userID int) error {
+	res, err := db.Exec("DELETE FROM games WHERE id = ? AND user_id = ?", id, userID)
+	return checkGameChanged(res, err)
 }
 
-func updateGameDB(id int, status string, rating float64) error {
-	_, err := db.Exec("UPDATE games SET status = ?, rating = ? WHERE id = ?", status, rating, id)
-	return err
+// updateGameDB only updates the game if it belongs to the user.
+func updateGameDB(id, userID int, status string, rating float64) error {
+	res, err := db.Exec("UPDATE games SET status = ?, rating = ? WHERE id = ? AND user_id = ?", status, rating, id, userID)
+	return checkGameChanged(res, err)
+}
+
+func checkGameChanged(res sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return errGameNotFound
+	}
+	return nil
 }
 
 func clearDB() error {

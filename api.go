@@ -15,7 +15,13 @@ func startServer() {
 		port = "8080"
 	}
 
-	err := initDB()
+	err := loadJWTSecret()
+	if err != nil {
+		fmt.Println("Error starting server:", err)
+		os.Exit(1)
+	}
+
+	err = initDB()
 	if err != nil {
 		fmt.Println("Error initializing DB:", err)
 		return
@@ -24,6 +30,7 @@ func startServer() {
 	http.HandleFunc("/login", handleLogin)
 	http.HandleFunc("/games", handleGames)
 	http.HandleFunc("/games/", handleOther)
+	http.HandleFunc("/cover", handleCover)
 	http.Handle("/", http.FileServer(http.Dir("./web")))
 	fmt.Println("Server running on port", port)
 	http.ListenAndServe(":"+port, nil)
@@ -79,7 +86,7 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unauthorized", 401)
 		return
 	}
-	_, err = getUserID(username)
+	userID, err := getUserID(username)
 	if err != nil {
 		http.Error(w, "User not found", 404)
 		return
@@ -92,7 +99,11 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == "DELETE" {
-		err = deleteGameDB(id_num)
+		err = deleteGameDB(id_num, userID)
+		if err == errGameNotFound {
+			http.Error(w, "Game not found", 404)
+			return
+		}
 		if err != nil {
 			http.Error(w, "Error deleting game", 500)
 			return
@@ -107,7 +118,11 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Error parsing game", 400)
 			return
 		}
-		err = updateGameDB(id_num, game.Status, game.Rating)
+		err = updateGameDB(id_num, userID, game.Status, game.Rating)
+		if err == errGameNotFound {
+			http.Error(w, "Game not found", 404)
+			return
+		}
 		if err != nil {
 			http.Error(w, "Error updating game", 500)
 			return
