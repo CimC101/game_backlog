@@ -86,7 +86,7 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Unauthorized", 401)
 		return
 	}
-	_, err = getUserID(username)
+	userID, err := getUserID(username)
 	if err != nil {
 		http.Error(w, "User not found", 404)
 		return
@@ -99,7 +99,11 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == "DELETE" {
-		err = deleteGameDB(id_num)
+		err = deleteGameDB(id_num, userID)
+		if err == errGameNotFound {
+			http.Error(w, "Game not found", 404)
+			return
+		}
 		if err != nil {
 			http.Error(w, "Error deleting game", 500)
 			return
@@ -114,7 +118,11 @@ func handleOther(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Error parsing game", 400)
 			return
 		}
-		err = updateGameDB(id_num, game.Status, game.Rating)
+		err = updateGameDB(id_num, userID, game.Status, game.Rating)
+		if err == errGameNotFound {
+			http.Error(w, "Game not found", 404)
+			return
+		}
 		if err != nil {
 			http.Error(w, "Error updating game", 500)
 			return

@@ -32,6 +32,7 @@ func main() {
 		}
 		added_game := Game{
 			ID:       len(games) + 1,
+			UserID:   1,
 			Title:    os.Args[2],
 			Genre:    os.Args[3],
 			Platform: os.Args[4],
@@ -83,7 +84,7 @@ func main() {
 			fmt.Println("Invalid ID")
 			return
 		}
-		err = deleteGameDB(delete_num)
+		err = deleteGameDB(delete_num, 1)
 		if err != nil {
 			fmt.Println("Error when deleting")
 			return
@@ -113,7 +114,7 @@ func main() {
 		} else if os.Args[3] == "rating" {
 			existing.Rating, err = strconv.ParseFloat(os.Args[4], 64)
 		}
-		err = updateGameDB(update_num, existing.Status, existing.Rating)
+		err = updateGameDB(update_num, 1, existing.Status, existing.Rating)
 		if err != nil {
 			fmt.Println("Error in update")
 		}

@@ -75,8 +75,6 @@ func getTokenFromRequest(r *http.Request) (string, error) {
 	if len(parts) != 2 {
 		return "", fmt.Errorf("invalid token format")
 	}
-	fmt.Println("Auth header:", authHeader)
-	fmt.Println("Token:", parts[1])
 	return validateToken(parts[1])
 }
 
