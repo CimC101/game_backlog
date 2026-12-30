@@ -38,6 +38,7 @@ game-backlog/
 ├── main.go        # CLI entry point
 ├── api.go         # HTTP server and route handlers
 ├── auth.go        # JWT authentication and password hashing
+├── cover.go       # Game covers from the RAWG API
 ├── db.go          # Database initialization
 ├── storage.go     # Database queries (CRUD)
 └── web/
@@ -61,10 +62,20 @@ cd game_backlog
 go mod download
 ```
 
+### Environment variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `JWT_SECRET` | Yes | Signs the login tokens. At least 32 characters, e.g. from `openssl rand -hex 32` |
+| `RAWG_API_KEY` | No | Key from [rawg.io/apidocs](https://rawg.io/apidocs). Without it, games have no covers |
+| `PORT` | No | Defaults to `8080` |
+
 ### Run the web server
 
 ```bash
-go run . serve
+export JWT_SECRET=$(openssl rand -hex 32)
+export RAWG_API_KEY=your-rawg-key
+go run . server
 ```
 
 Open `http://localhost:8080/login.html` in your browser.
@@ -107,6 +118,7 @@ go run . clear
 | POST | `/games` | Add a game | ✅ |
 | PUT | `/games/:id` | Update a game | ✅ |
 | DELETE | `/games/:id` | Delete a game | ✅ |
+| GET | `/cover?title=` | Find a game cover | ✅ |
 
 Protected endpoints require `Authorization: Bearer <token>` header.
 

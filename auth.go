@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -10,7 +11,18 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var jwtSecret = []byte("your-secret-key-change-this")
+// jwtSecret signs the login tokens. It is loaded from the JWT_SECRET
+// environment variable when the server starts, so it is never in the code.
+var jwtSecret []byte
+
+func loadJWTSecret() error {
+	secret := os.Getenv("JWT_SECRET")
+	if len(secret) < 32 {
+		return fmt.Errorf("JWT_SECRET must be set and have at least 32 characters")
+	}
+	jwtSecret = []byte(secret)
+	return nil
+}
 
 func registerUser(username, password string) error {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)

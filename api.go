@@ -15,7 +15,13 @@ func startServer() {
 		port = "8080"
 	}
 
-	err := initDB()
+	err := loadJWTSecret()
+	if err != nil {
+		fmt.Println("Error starting server:", err)
+		os.Exit(1)
+	}
+
+	err = initDB()
 	if err != nil {
 		fmt.Println("Error initializing DB:", err)
 		return
@@ -24,6 +30,7 @@ func startServer() {
 	http.HandleFunc("/login", handleLogin)
 	http.HandleFunc("/games", handleGames)
 	http.HandleFunc("/games/", handleOther)
+	http.HandleFunc("/cover", handleCover)
 	http.Handle("/", http.FileServer(http.Dir("./web")))
 	fmt.Println("Server running on port", port)
 	http.ListenAndServe(":"+port, nil)

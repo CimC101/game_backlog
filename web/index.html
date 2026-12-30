@@ -231,7 +231,6 @@
 
 <script>
     const API = window.location.origin
-    const RAWG_KEY = 'f1991a028ae84f25843c8c0fe69c1342'
     let allGames = []
     let currentFilter = 'all'
     let currentImageUrl = ''
@@ -361,10 +360,11 @@
         clearTimeout(imageDebounce)
         if (title.length < 3) return
         imageDebounce = setTimeout(async () => {
-            const res = await fetch(`https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(title)}&page_size=1`)
+            const res = await fetch(`${API}/cover?title=${encodeURIComponent(title)}`, { headers: authHeaders() })
+            if (!res.ok) return
             const data = await res.json()
-            if (data.results && data.results.length > 0) {
-                currentImageUrl = data.results[0].background_image || ''
+            if (data.image) {
+                currentImageUrl = data.image
                 const preview = document.getElementById('image-preview')
                 if (currentImageUrl) { preview.src = currentImageUrl; preview.style.display = 'block' }
                 else { preview.style.display = 'none' }
